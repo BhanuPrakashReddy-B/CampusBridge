@@ -12,34 +12,9 @@ from config.rag_config import (
     RAG_CHUNK_OVERLAP
 )
 
-from src.embeddings.embedding import get_embedding_model
+from src.embeddings.text_chunker import count_tokens
 
 from src.ingestion.preprocessing import preprocess_documents
-
-
-# ---------------- GET TOKENIZER ----------------
-
-def get_tokenizer():
-
-    model = get_embedding_model()
-
-    return model.tokenizer
-
-
-# ---------------- COUNT TOKENS ----------------
-
-def count_tokens(text: str) -> int:
-
-    tokenizer = get_tokenizer()
-
-    tokens = tokenizer.encode(
-        text,
-        add_special_tokens=False,
-        truncation=False,
-        verbose=False
-    )
-
-    return len(tokens)
 
 
 # ---------------- VALIDATE CHUNK CONFIGURATION ----------------
@@ -55,13 +30,7 @@ def validate_chunk_config(
     if not 0 <= chunk_overlap < chunk_size:
         raise ValueError("Invalid chunk overlap")
 
-    model = get_embedding_model()
-
-    special_tokens = model.tokenizer.num_special_tokens_to_add(
-        pair=False
-    )
-
-    max_tokens = model.max_seq_length - special_tokens
+    max_tokens = 254
 
     if chunk_size > max_tokens:
         raise ValueError(

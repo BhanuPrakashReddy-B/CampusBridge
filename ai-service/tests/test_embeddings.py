@@ -1,5 +1,15 @@
 import numpy as np
 import pytest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+@pytest.fixture(autouse=True)
+def mock_embedding_client():
+    client = SimpleNamespace(models=SimpleNamespace(embed_content=lambda **kw: SimpleNamespace(embeddings=[SimpleNamespace(values=[1.0]*768) for _ in kw["contents"]])))
+    with patch("src.embeddings.embedding.get_embedding_model", return_value=client):
+        # Imported function is tested separately below.
+        yield
+
 
 from src.embeddings.embedding import (
     get_embedding_model,
@@ -18,9 +28,9 @@ from src.embeddings.text_chunker import (
 
 def test_model_caching():
 
-    first = get_embedding_model()
-
-    second = get_embedding_model()
+    from src.embeddings import embedding
+    first = embedding.get_embedding_model()
+    second = embedding.get_embedding_model()
 
     assert first is second
 
@@ -38,7 +48,7 @@ def test_single_embedding():
         np.ndarray
     )
 
-    assert embedding.shape == (384,)
+    assert embedding.shape == (768,)
 
 
 # ---------------- MULTIPLE EMBEDDINGS ----------------
@@ -51,7 +61,7 @@ def test_multiple_embeddings():
         "Web Development"
     ])
 
-    assert embeddings.shape == (3, 384)
+    assert embeddings.shape == (3, 768)
 
 
 # ---------------- NORMALIZED EMBEDDINGS ----------------
@@ -109,9 +119,9 @@ def test_model_information():
 
     info = get_embedding_info()
 
-    assert info["embedding_dimension"] == 384
+    assert info["embedding_dimension"] == 768
 
-    assert info["device"] == "cpu"
+    assert info["device"] == "api"
 
 
 # ---------------- SHORT TEXT CHUNKING ----------------

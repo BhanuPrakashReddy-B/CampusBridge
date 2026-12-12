@@ -250,7 +250,7 @@ def test_complete_response():
         "semantic_similarity_score"
     ] <= 100
 
-    assert result["embedding_dimension"] == 384
+    assert result["embedding_dimension"] == 768
 
     assert result["resume_chunk_count"] > 0
 

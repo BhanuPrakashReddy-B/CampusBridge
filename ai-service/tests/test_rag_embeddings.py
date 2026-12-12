@@ -13,7 +13,7 @@ from src.embeddings.rag_embeddings import (
 
 MODULE = "src.embeddings.rag_embeddings"
 
-DIMENSION = 384
+DIMENSION = 768
 
 
 @pytest.fixture

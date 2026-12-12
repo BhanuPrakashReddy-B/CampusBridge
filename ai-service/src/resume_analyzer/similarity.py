@@ -1,6 +1,5 @@
 import numpy as np
 
-from sklearn.metrics.pairwise import cosine_similarity
 
 from src.embeddings.embedding import (
     embed_texts
@@ -62,10 +61,12 @@ def calculate_similarity_matrix(
             "Embedding dimensions must match"
         )
 
-    matrix = cosine_similarity(
-        job_embeddings,
-        resume_embeddings
-    )
+    if not np.isfinite(job_embeddings).all() or not np.isfinite(resume_embeddings).all():
+        raise ValueError("Embeddings must be finite")
+    def normalize(rows):
+        norms = np.linalg.norm(rows, axis=1, keepdims=True)
+        return np.divide(rows, norms, out=np.zeros_like(rows, dtype=float), where=norms != 0)
+    matrix = normalize(job_embeddings) @ normalize(resume_embeddings).T
 
     return np.clip(
         matrix,

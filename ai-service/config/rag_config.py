@@ -21,12 +21,12 @@ RAG_VECTORSTORE_DIR = BASE_DIR / "vectorstore"
 
 RAG_COLLECTION_NAME = os.getenv(
     "RAG_COLLECTION_NAME",
-    "campusbridge_knowledge"
+    "campusbridge_knowledge_gemini_v2"
 )
 
 RAG_EMBEDDING_MODEL = EMBEDDING_MODEL
 
-RAG_EMBEDDING_DIMENSION = 384
+RAG_EMBEDDING_DIMENSION = 768
 
 RAG_DISTANCE_METRIC = "cosine"
 
@@ -196,7 +196,7 @@ def validate_rag_config() -> None:
     if RAG_CHUNK_SIZE > 254:
 
         raise ValueError(
-            "RAG chunk size exceeds MiniLM token capacity"
+            "RAG chunk size exceeds configured chunk capacity"
         )
 
     if not 0 <= RAG_CHUNK_OVERLAP < RAG_CHUNK_SIZE:
@@ -289,7 +289,7 @@ def get_rag_config() -> dict:
 
             "chunk_overlap": RAG_CHUNK_OVERLAP,
 
-            "unit": "tokens"
+            "unit": "estimated_tokens"
         },
 
         "retrieval": {

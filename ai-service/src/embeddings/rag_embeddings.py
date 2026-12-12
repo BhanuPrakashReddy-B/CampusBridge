@@ -33,7 +33,7 @@ class CampusBridgeEmbeddings(Embeddings):
             )
 
         vectors = np.asarray(
-            embed_texts(texts),
+            embed_texts(texts, task_type="RETRIEVAL_DOCUMENT"),
             dtype=float
         )
 
@@ -66,7 +66,7 @@ class CampusBridgeEmbeddings(Embeddings):
             )
 
         vector = np.asarray(
-            embed_text(text),
+            embed_text(text, task_type="RETRIEVAL_QUERY"),
             dtype=float
         )
 

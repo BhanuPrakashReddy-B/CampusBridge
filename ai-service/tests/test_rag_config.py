@@ -249,11 +249,11 @@ def test_get_rag_config():
 
     assert config["collection_name"]
 
-    assert config["embedding_dimension"] == 384
+    assert config["embedding_dimension"] == 768
 
     assert config["distance_metric"] == "cosine"
 
-    assert config["chunking"]["unit"] == "tokens"
+    assert config["chunking"]["unit"] == "estimated_tokens"
 
     assert "retrieval" in config
 
