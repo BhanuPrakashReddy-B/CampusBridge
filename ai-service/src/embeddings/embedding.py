@@ -1,3 +1,5 @@
+import os
+
 from functools import lru_cache
 from threading import Lock
 
@@ -12,7 +14,10 @@ MODEL_LOCK = Lock()
 
 ENCODE_LOCK = Lock()
 
-BATCH_SIZE = 16
+BATCH_SIZE = int(os.getenv("EMBEDDING_BATCH_SIZE", "16"))
+
+if BATCH_SIZE <= 0:
+    raise ValueError("EMBEDDING_BATCH_SIZE must be positive")
 
 
 # ---------------- LOAD EMBEDDING MODEL ----------------

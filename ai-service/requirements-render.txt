@@ -1,0 +1,18 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+fastapi==0.166.0
+uvicorn==0.56.0
+python-dotenv==1.2.4
+python-multipart==0.0.34
+pydantic==2.14.4
+google-genai==3.9.0
+numpy==2.5.5
+scikit-learn==1.10.0
+sentence-transformers==6.3.0
+transformers==5.27.0
+chromadb==1.5.9
+langchain-core==1.9.3
+langchain-text-splitters==1.2.0
+pypdf==7.3.1
+beautifulsoup4==4.15.0
+torch==2.15.0+cpu
