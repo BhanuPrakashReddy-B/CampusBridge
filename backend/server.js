@@ -20,9 +20,12 @@ const server = http.createServer(app);
 
 const io = initializeSocket(server);
 
-// Make Socket.IO accessible inside Express
-
 app.set("io", io);
+
+server.on("error", (error) => {
+    console.error("HTTP server error:", error.message);
+    process.exit(1);
+});
 
 // ---------------- START SERVER ----------------
 
@@ -30,7 +33,7 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        server.listen(PORT, () => {
+        server.listen(PORT, "0.0.0.0", () => {
             console.log(
                 `Server running on port ${PORT}`
             );

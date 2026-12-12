@@ -29,6 +29,12 @@ const knowledgeGate = require("./middleware/knowledgeGate.middleware");
 
 const app = express();
 
+// ---------------- PROXY CONFIGURATION ----------------
+
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
 // ---------------- SECURITY MIDDLEWARE ----------------
 
 app.use(helmet());

@@ -17,10 +17,9 @@ const {
     synchronizeCommunity
 } = require("../services/knowledgeSync.service");
 
-const STORAGE_DIR = path.resolve(
-    __dirname,
-    "../../storage/knowledge"
-);
+const STORAGE_DIR = process.env.KNOWLEDGE_STORAGE_DIR
+    ? path.resolve(process.env.KNOWLEDGE_STORAGE_DIR)
+    : path.resolve(__dirname, "../../storage/knowledge");
 
 const MAX_PDF_SIZE = 20 * 1024 * 1024;
 
@@ -112,7 +111,7 @@ const processSource = async (sourceId) => {
             }
         },
         {
-            new: true
+            returnDocument: "after"
         }
     ).select("+storedFilename");
 
@@ -172,7 +171,7 @@ const processSource = async (sourceId) => {
             sourceId,
             { $set: updates },
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );
@@ -192,7 +191,7 @@ const processSource = async (sourceId) => {
                         "Indexing failed. Check the AI service and retry."
                 }
             },
-            { new: true }
+            { returnDocument: "after" }
         );
     }
 };
@@ -490,7 +489,7 @@ const deleteSource = async (req, res) => {
                     errorMessage: null
                 }
             },
-            { new: true }
+            { returnDocument: "after" }
         ).select("+storedFilename");
 
         if (!source) {
