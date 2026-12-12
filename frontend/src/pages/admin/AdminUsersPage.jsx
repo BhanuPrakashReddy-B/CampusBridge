@@ -1,0 +1,29 @@
+import { Users } from "lucide-react";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import Avatar from "../../components/ui/Avatar";
+import { AdminQuery, AdminSelect, AdminPagination } from "../../components/admin/AdminControls";
+import { getUsers, getUser, updateUserStatus, verifyUser } from "../../services/admin.service";
+import { getErrorMessage } from "../../utils/apiError";
+
+const options = (values) => [{value:"",label:"All"}, ...values.map(value => ({value,label:value.replaceAll("_"," ")}))];
+
+export default function AdminUsersPage() {
+    const [filters,setFilters] = useState({search:"",status:"",verification:"",placementStatus:"",department:"",graduationYear:"",sort:"latest"});
+    const [search,setSearch] = useState("");
+    const [page,setPage] = useState(1);
+    const [selected,setSelected] = useState(null);
+    const client = useQueryClient();
+    const change = (key,value) => { setFilters(old => ({...old,[key]:value})); setPage(1); setSelected(null); };
+    const query = useQuery({queryKey:["admin","users",filters,page],queryFn:()=>getUsers({...Object.fromEntries(Object.entries(filters).filter(([,v])=>v!=="")),page,limit:10})});
+    const detail = useQuery({queryKey:["admin","user",selected],queryFn:()=>getUser(selected),enabled:!!selected});
+    const action = useMutation({mutationFn:({id,kind,value})=>kind==="status"?updateUserStatus(id,value):verifyUser(id,value),onSuccess:()=>{toast.success("Account updated");client.invalidateQueries({queryKey:["admin"]});client.invalidateQueries({queryKey:["students"]});},onError:error=>toast.error(getErrorMessage(error))});
+    return <section className="space-y-5 feature-page admin-page admin-users"><div className="admin-hero"><span className="admin-hero-icon"><Users size={30} aria-hidden="true" /></span><div><p className="admin-eyebrow">ADMINISTRATION</p><h1 className="text-2xl font-bold sm:text-3xl">Manage students</h1><p className="text-sm text-secondary">Review accounts and verification.</p></div></div>
+        <Card className="space-y-4 p-4"><form className="flex flex-wrap gap-2" onSubmit={e=>{e.preventDefault();change("search",search.trim());}}><input aria-label="Search students" className="min-w-0 flex-1 rounded-xl border border-border bg-surface p-2.5" placeholder="Name, username or email" maxLength={100} value={search} onChange={e=>setSearch(e.target.value)}/><Button type="submit">Search</Button></form><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[["status","Account status",["active","inactive"]],["verification","Verification",["verified","unverified"]],["placementStatus","Placement",["not_placed","internship","placed"]],["sort","Sort",["latest","oldest","name"]]].map(([key,label,values])=><AdminSelect key={key} label={label} value={filters[key]} onChange={v=>change(key,v)} options={key==="sort"?options(values).slice(1):options(values)}/>)}<label className="text-sm">Department<input className="mt-1 w-full rounded-xl border border-border bg-surface p-2.5" maxLength={100} value={filters.department} onChange={e=>change("department",e.target.value)}/></label><AdminSelect label="Graduation year" value={filters.graduationYear} onChange={v=>change("graduationYear",v)} options={options(Array.from({length:101},(_,i)=>String(2000+i)))}/></div></Card>
+        {selected && <Card className="space-y-3 p-5"><div className="flex justify-between"><h2 className="font-bold">Student details</h2><Button size="sm" variant="ghost" onClick={()=>setSelected(null)}>Close</Button></div><AdminQuery query={detail}>{({user,activity})=><><p className="font-semibold">{user.name} · @{user.username}</p><p className="break-all text-sm">{user.email}</p><p className="whitespace-pre-wrap break-words text-sm">{user.bio || "No bio"}</p><p className="text-sm">{user.company} {user.jobRole}</p><p className="text-sm">Skills: {user.skills?.join(", ") || "None listed"}</p><div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">{Object.entries(activity).map(([key,value])=><span key={key}>{key.replace("Count","")}: {value}</span>)}</div></>}</AdminQuery></Card>}
+        <AdminQuery query={query}>{data=><><p className="text-sm text-secondary">{data.pagination.totalUsers} students</p>{!data.users.length && <Card className="p-6">No matching students.</Card>}{data.users.map(user=><Card key={user._id} className="flex flex-wrap items-center justify-between gap-4 p-4"><div className="flex min-w-0 items-center gap-3"><Avatar name={user.name} src={user.avatar}/><div className="min-w-0"><p className="break-words font-semibold">{user.name}</p><p className="break-all text-sm text-secondary">{user.email}</p><p className="text-xs text-secondary">{user.department} · {user.graduationYear}</p><p className="text-xs">{user.isActive?"Active":"Inactive"} · {user.isVerified?"Verified":"Unverified"}</p></div></div><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>setSelected(user._id)}>Details</Button><Button size="sm" variant="outline" disabled={action.isPending} onClick={()=>{if(window.confirm(`${user.isVerified?"Unverify":"Verify"} ${user.name}?`))action.mutate({id:user._id,kind:"verify",value:!user.isVerified});}}>{user.isVerified?"Unverify":"Verify"}</Button><Button size="sm" variant={user.isActive?"danger":"success"} disabled={action.isPending} onClick={()=>{if(window.confirm(`${user.isActive?"Deactivate":"Activate"} ${user.name}?`))action.mutate({id:user._id,kind:"status",value:!user.isActive});}}>{user.isActive?"Deactivate":"Activate"}</Button></div></Card>)}<AdminPagination page={page} setPage={setPage} pagination={data.pagination}/></>}</AdminQuery>
+    </section>;
+}
